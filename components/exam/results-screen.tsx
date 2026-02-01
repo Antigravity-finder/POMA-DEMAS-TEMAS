@@ -41,7 +41,7 @@ export function ResultsScreen({
         return sum
     }, 0)
 
-    const percentage = Math.round((earnedPoints / totalPoints) * 100)
+    const percentage = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0
 
     const hours = Math.floor(timeSpent / 3600)
     const minutes = Math.floor((timeSpent % 3600) / 60)
