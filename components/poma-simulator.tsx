@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from "react"
 import { allQuestions, getRandomizedQuestions, EXAM_TIME_MINUTES, type Question, shuffleQuestions } from "@/lib/questions"
 import { itlaQuestions } from "@/lib/itla-questions"
-import { saveExamResult } from "@/lib/storage"
+import { saveExamResult, saveUserSession } from "@/lib/storage"
 import { QuestionCard } from "./question-card"
 import { ResultsScreen } from "./exam/results-screen"
 import { Button } from "@/components/ui/button"
@@ -70,6 +70,7 @@ export function PomaSimulator() {
             return
         }
         setLoginError("")
+        saveUserSession(user)
         setExamState("welcome")
     }
 

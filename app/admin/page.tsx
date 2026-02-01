@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { getExamResults, ExamResult } from "@/lib/storage"
+import { getExamResults, ExamResult, getUserSession } from "@/lib/storage"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from "recharts"
 import { cn } from "@/lib/utils"
@@ -11,11 +11,73 @@ const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#a855f7', '#ec4899'
 export default function AdminPage() {
     const [results, setResults] = useState<ExamResult[]>([])
     const [isClient, setIsClient] = useState(false)
+    const [isAdmin, setIsAdmin] = useState(false)
+    const [adminNameInput, setAdminNameInput] = useState("")
 
     useEffect(() => {
         setIsClient(true)
-        setResults(getExamResults())
+
+        // Check if already logged in as admin via main app
+        const session = getUserSession()
+        if (session && session.fullName.toLowerCase() === "alexander gomez") {
+            setIsAdmin(true)
+            loadResults()
+        }
+
+        // Also check if we have a specific admin session stored locally (if he logs in via this page)
+        const adminSession = localStorage.getItem("poma_admin_auth")
+        if (adminSession === "true") {
+            setIsAdmin(true)
+            loadResults()
+        }
     }, [])
+
+    const loadResults = async () => {
+        const data = await getExamResults()
+        setResults(data)
+    }
+
+    const handleAdminLogin = () => {
+        if (adminNameInput.toLowerCase().trim() === "alexander gomez") {
+            setIsAdmin(true)
+            localStorage.setItem("poma_admin_auth", "true")
+            loadResults()
+        } else {
+            alert("Acceso denegado. Solo el administrador autorizado puede ver este panel.")
+        }
+    }
+
+    if (!isClient) return <div className="p-10">Cargando panel de administración...</div>
+
+    if (!isAdmin) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
+                <Card className="w-full max-w-md">
+                    <CardHeader>
+                        <CardTitle className="text-center text-xl text-[#1a365d]">Acceso Administrativo</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Nombre del Administrador</label>
+                            <input
+                                type="text"
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                placeholder="Ingrese su nombre"
+                                value={adminNameInput}
+                                onChange={(e) => setAdminNameInput(e.target.value)}
+                            />
+                        </div>
+                        <button
+                            onClick={handleAdminLogin}
+                            className="w-full rounded-md bg-[#1a365d] px-4 py-2 text-white hover:bg-[#2c5282]"
+                        >
+                            Ingresar
+                        </button>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
 
     // Process data
     const attemptCount = results.length

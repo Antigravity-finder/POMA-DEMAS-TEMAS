@@ -10,31 +10,50 @@ export interface ExamResult {
     timeSpentSeconds: number
 }
 
-const STORAGE_KEY = "poma_exam_results"
+const RESULTS_API_URL = "/api/results"
+const USER_SESSION_KEY = "poma_user_session"
 
-export function saveExamResult(result: ExamResult) {
-    if (typeof window === "undefined") return
-
-    const existing = getExamResults()
-    const newResults = [result, ...existing]
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newResults))
+export async function saveExamResult(result: ExamResult) {
+    try {
+        await fetch(RESULTS_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(result),
+            keepalive: true
+        })
+    } catch (e) {
+        console.error("Failed to save exam result remotely", e)
+    }
 }
 
-export function getExamResults(): ExamResult[] {
-    if (typeof window === "undefined") return []
-
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (!stored) return []
-
+export async function getExamResults(): Promise<ExamResult[]> {
     try {
-        return JSON.parse(stored)
+        const res = await fetch(RESULTS_API_URL)
+        if (!res.ok) throw new Error("Failed to fetch")
+        return await res.json()
     } catch (e) {
-        console.error("Failed to parse exam results", e)
+        console.error("Failed to fetch exam results", e)
         return []
     }
 }
 
-export function clearExamResults() {
+export function saveUserSession(user: { fullName: string, career: string }) {
     if (typeof window === "undefined") return
-    localStorage.removeItem(STORAGE_KEY)
+    localStorage.setItem(USER_SESSION_KEY, JSON.stringify(user))
+}
+
+export function getUserSession(): { fullName: string, career: string } | null {
+    if (typeof window === "undefined") return null
+    const stored = localStorage.getItem(USER_SESSION_KEY)
+    if (!stored) return null
+    try {
+        return JSON.parse(stored)
+    } catch {
+        return null
+    }
+}
+
+export function clearUserSession() {
+    if (typeof window === "undefined") return
+    localStorage.removeItem(USER_SESSION_KEY)
 }
