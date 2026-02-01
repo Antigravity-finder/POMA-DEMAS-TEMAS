@@ -593,7 +593,7 @@ export const allQuestions: Question[] = [
         id: 70,
         text: "Siga con la vista el trazado de figura angular sobre la red de puntos rojos e indique por cuál punto rojo no estaría uno de los vértices del trazado de la figura.",
         options: ["A", "B", "C", "D"],
-        correctAnswer: 1,
+        correctAnswer: 2,
         points: 13,
         category: "logica",
         image: "/images/unnamed (14).jpg",
@@ -812,3 +812,4 @@ export function getRandomizedQuestions(): Question[] {
 export const TOTAL_QUESTIONS = allQuestions.length
 export const EXAM_TIME_MINUTES = 120
 export const TOTAL_POINTS = allQuestions.reduce((sum, q) => sum + q.points, 0)
+
